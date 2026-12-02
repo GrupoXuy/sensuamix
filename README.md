@@ -49,3 +49,10 @@ Nenhum usuário ou administrador foi criado automaticamente.
 - Nenhuma conta pode promover a si mesma a administradora.
 - Não coletar dados de cartão nem iniciar cobrança nesta etapa.
 - Antes das vendas, validar fornecedores, documentação fiscal, qualidade, regularização dos produtos, entrega, troca/devolução, privacidade, tributação e meios de pagamento no país de operação.
+
+
+## Fase 3 — prontidão operacional
+- Plano de validação: `docs/phase-3-operational-readiness.md`.
+- Smoke test local, sem credenciais: `sh scripts/phase3-smoke-check.sh`.
+- O build executa esse smoke test antes de empacotar a aplicação.
+- O smoke test verifica sintaxe e invariantes estruturais; não substitui teste de RLS, navegação real, build com variáveis ou validação de preview/produção.
