@@ -3,7 +3,7 @@
 ## Current implementation
 
 - Supabase project: `wkikpqfusgwpbrnrnlfi`
-- Edge Function: `suh-whatsapp-webhook`
+- Edge Functions: `suh-whatsapp-webhook` (Meta inbound webhook) and `suh-whatsapp-admin` (authenticated human replies from the admin panel)
 - Webhook URL: `https://wkikpqfusgwpbrnrnlfi.supabase.co/functions/v1/suh-whatsapp-webhook`
 - Health check: `https://wkikpqfusgwpbrnrnlfi.supabase.co/functions/v1/suh-whatsapp-webhook?health=1`
 - Meta Graph API version default: `v26.0`
@@ -11,7 +11,7 @@
 - The three tables have RLS enabled; only authenticated users whose `app_metadata.role` is `sensuamix_admin` can access them through the Data API.
 - Webhook requests are checked using Meta's `X-Hub-Signature-256` HMAC-SHA256 signature.
 - The first interaction requires an explicit 18+ confirmation. A negative answer ends the conversation.
-- The keyword ATENDENTE pauses automation and marks the conversation as waiting for a human.
+- The keyword ATENDENTE pauses automation and marks the conversation as waiting for a human. Administrators can reply from the new WhatsApp inbox in `/admin`.
 - Replies are triggered only by customer-initiated inbound messages; there is no campaign/broadcast sender.
 
 ## Required Supabase Edge Function secrets
@@ -48,6 +48,6 @@ Supabase normally injects `SUPABASE_URL` and a server-side service-role/secret k
 - Never put Meta tokens, App Secret, or OpenAI keys in the browser or repository.
 - Do not ask customers for full card details, passwords, or sensitive documents in chat.
 - Do not invent product prices, stock, delivery fees, or order status. Confirm these with the store team.
-- Keep the bot within the customer-initiated service conversation window. Proactive business-initiated messages require approved Meta templates and appropriate customer consent.
+- Keep the bot and manual replies within the customer-initiated 24-hour service conversation window. The admin send endpoint blocks free-form replies after 24 hours; use an approved Meta template for eligible business-initiated messages and obtain the appropriate customer consent.
 - Human handoff is triggered by `ATENDENTE`, `HUMANO`, or equivalent wording.
 - Keep the 18+ confirmation before providing product-related assistance.
