@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
   const accessToken = env("META_ACCESS_TOKEN");
   if (!phoneNumberId || !accessToken) return json({ error: "Credenciais da API oficial ainda não foram configuradas." }, 503);
 
-  const version = env("META_GRAPH_API_VERSION") || "v26.0";
+  const version = env("META_GRAPH_API_VERSION") || "v27.0";
   const recipient = conversation.contact?.wa_id;
   const sent = await fetch(`https://graph.facebook.com/${version}/${phoneNumberId}/messages`, {
     method: "POST",
