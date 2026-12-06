@@ -6,7 +6,7 @@
 - Edge Functions: `suh-whatsapp-webhook` (Meta inbound webhook) and `suh-whatsapp-admin` (authenticated human replies from the admin panel)
 - Webhook URL: `https://wkikpqfusgwpbrnrnlfi.supabase.co/functions/v1/suh-whatsapp-webhook`
 - Health check: `https://wkikpqfusgwpbrnrnlfi.supabase.co/functions/v1/suh-whatsapp-webhook?health=1`
-- Meta Graph API version default: `v26.0`
+- Meta Graph API version default: `v27.0`
 - Database tables: `whatsapp_contacts`, `whatsapp_conversations`, `whatsapp_messages`
 - The three tables have RLS enabled; only authenticated users whose `app_metadata.role` is `sensuamix_admin` can access them through the Data API.
 - Webhook requests are checked using Meta's `X-Hub-Signature-256` HMAC-SHA256 signature.
@@ -26,7 +26,7 @@ Set these in Supabase Dashboard → Edge Functions → Secrets. Never commit the
 | `META_PHONE_NUMBER_ID` | Phone Number ID from WhatsApp Manager / API setup |
 | `OPENAI_API_KEY` | Enables natural-language responses; without it, safe menu-based fallback replies are used |
 | `OPENAI_MODEL` | Optional model override; defaults to `gpt-5.5` |
-| `META_GRAPH_API_VERSION` | Optional Graph API version override; defaults to `v26.0` |
+| `META_GRAPH_API_VERSION` | Optional Graph API version override; defaults to `v27.0` |
 
 Supabase normally injects `SUPABASE_URL` and a server-side service-role/secret key into Edge Functions. The function supports `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, and `SUPABASE_SECRET_KEYS.default`.
 
