@@ -54,7 +54,7 @@ async function sendWhatsAppText(to: string, body: string, conversationId: string
   const phoneNumberId = env("META_PHONE_NUMBER_ID");
   if (!token || !phoneNumberId) throw new Error("WhatsApp Cloud API credentials are not configured");
 
-  const version = env("META_GRAPH_API_VERSION") || "v26.0";
+  const version = env("META_GRAPH_API_VERSION") || "v27.0";
   const response = await fetch(`https://graph.facebook.com/${version}/${phoneNumberId}/messages`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
