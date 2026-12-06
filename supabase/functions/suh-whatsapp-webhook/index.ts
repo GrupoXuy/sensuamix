@@ -266,6 +266,47 @@ async function handleIncoming(value: any) {
   }
 }
 
+
+async function handleAppEchoes(value: any) {
+  if (!db) throw new Error("Database credentials are not configured");
+  const echoes = value.smb_message_echoes ?? value.message_echoes ?? value.echoes ?? [];
+  const contacts = value.contacts ?? [];
+  for (const message of echoes) {
+    const waId = String(message.to ?? message.recipient_id ?? message.recipient ?? "");
+    if (!/^\d{7,20}$/.test(waId)) continue;
+    const profile = contacts.find((c: any) => c.wa_id === waId)?.profile?.name ?? null;
+    const phoneE164 = `+${waId}`;
+    const { data: contact, error: contactError } = await db.from("whatsapp_contacts")
+      .upsert({ wa_id: waId, phone_e164: phoneE164, display_name: profile, last_seen_at: new Date().toISOString(), updated_at: new Date().toISOString() }, { onConflict: "wa_id" })
+      .select("*").single();
+    if (contactError) throw contactError;
+    const { data: prior } = await db.from("whatsapp_conversations")
+      .select("*").eq("contact_id", contact.id).in("status", ["open","waiting_human"])
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    let conversation = prior;
+    if (!conversation) {
+      const { data, error } = await db.from("whatsapp_conversations")
+        .insert({ contact_id: contact.id, status: "open" }).select("*").single();
+      if (error) throw error;
+      conversation = data;
+    }
+    const type = String(message.type ?? "text");
+    const body = message.text?.body ?? message.caption ?? message.image?.caption ?? message.document?.caption ?? message.video?.caption ?? "";
+    const { error: insertError } = await db.from("whatsapp_messages").insert({
+      conversation_id: conversation.id, contact_id: contact.id, wamid: message.id ?? null,
+      direction: "outbound", source: "whatsapp_business_app", message_type: type,
+      body: body || (type === "text" ? "" : `[Mensagem enviada pelo aplicativo: ${type}]`),
+      status: "sent", sent_at: message.timestamp ? new Date(Number(message.timestamp) * 1000).toISOString() : new Date().toISOString(),
+    });
+    if (insertError?.code === "23505") continue;
+    if (insertError) throw insertError;
+    const now = new Date().toISOString();
+    await db.from("whatsapp_conversations").update({
+      last_message_at: now, last_outbound_at: now, updated_at: now,
+    }).eq("id", conversation.id);
+  }
+}
+
 async function handleStatuses(value: any) {
   if (!db) return;
   for (const status of value.statuses ?? []) {
@@ -315,10 +356,14 @@ Deno.serve(async (req: Request) => {
     try {
       for (const entry of payload.entry ?? []) {
         for (const change of entry.changes ?? []) {
-          if (change.field !== "messages") continue;
           const value = change.value ?? {};
-          if (value.messages?.length) await handleIncoming(value);
-          if (value.statuses?.length) await handleStatuses(value);
+          if (change.field === "messages") {
+            if (value.messages?.length) await handleIncoming(value);
+            if (value.smb_message_echoes?.length || value.message_echoes?.length) await handleAppEchoes(value);
+            if (value.statuses?.length) await handleStatuses(value);
+          } else if (change.field === "smb_message_echoes") {
+            await handleAppEchoes({ ...value, smb_message_echoes: value.smb_message_echoes ?? value.messages ?? value.echoes ?? [] });
+          }
         }
       }
       return json({ received: true });
