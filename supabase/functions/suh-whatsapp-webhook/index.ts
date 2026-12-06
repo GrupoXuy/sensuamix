@@ -362,7 +362,7 @@ Deno.serve(async (req: Request) => {
             if (value.smb_message_echoes?.length || value.message_echoes?.length) await handleAppEchoes(value);
             if (value.statuses?.length) await handleStatuses(value);
           } else if (change.field === "smb_message_echoes") {
-            await handleAppEchoes({ ...value, smb_message_echoes: value.smb_message_echoes ?? value.messages ?? value.echoes ?? [] });
+            await handleAppEchoes({ ...value, smb_message_echoes: value.message_echoes ?? value.smb_message_echoes ?? value.messages ?? value.echoes ?? [] });
           }
         }
       }
