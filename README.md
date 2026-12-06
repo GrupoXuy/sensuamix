@@ -49,3 +49,12 @@ Nenhum usuário ou administrador foi criado automaticamente.
 - Nenhuma conta pode promover a si mesma a administradora.
 - Não coletar dados de cartão nem iniciar cobrança nesta etapa.
 - Antes das vendas, validar fornecedores, documentação fiscal, qualidade, regularização dos produtos, entrega, troca/devolução, privacidade, tributação e meios de pagamento no país de operação.
+
+
+## Suh — WhatsApp Business automation
+
+- Official Meta WhatsApp Cloud API webhook deployed as Supabase Edge Function `suh-whatsapp-webhook`.
+- Dedicated conversations, contacts, and message history tables with RLS.
+- 18+ confirmation gate and human handoff state.
+- OpenAI Responses API integration activates after the server-side `OPENAI_API_KEY` secret is configured; safe menu-based replies remain available without it.
+- Setup and Meta onboarding checklist: [docs/whatsapp-suh-setup.md](docs/whatsapp-suh-setup.md).
