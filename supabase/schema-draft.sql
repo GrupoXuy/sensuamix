@@ -189,6 +189,11 @@ create policy "Admins manage products" on public.products for all to authenticat
   with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'sensuamix_admin');
 create policy "Customers read own profile" on public.customer_profiles for select to authenticated
   using ((select auth.uid()) = id);
+create policy "Customers insert own profile" on public.customer_profiles for insert to authenticated
+  with check ((select auth.uid()) = id);
+create policy "Customers update own profile" on public.customer_profiles for update to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
 create policy "Admins manage customer profiles" on public.customer_profiles for all to authenticated
   using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'sensuamix_admin')
   with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'sensuamix_admin');
