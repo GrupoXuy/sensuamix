@@ -65,6 +65,7 @@ html[data-sensuamix-route="admin"] #ageGate,html[data-sensuamix-route="conta"] #
   .footer-bottom{overflow-wrap:anywhere}
 }
 img,video{max-width:100%}
+.product-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center;padding:14px;z-index:1;background:transparent}.product-visual .tag{z-index:2}
 
 </style>
 <link rel="stylesheet" href="/sensuamix-app.css">
@@ -106,9 +107,37 @@ img,video{max-width:100%}
 const catalog=[];
 let filter="todos",cart={},searchTerm="";
 const products=document.getElementById("products");
+function safeProductImage(value){
+  if(typeof value!=="string"||!value.trim())return "";
+  try{
+    const url=new URL(value);
+    if(url.protocol!=="https:"||url.origin!=="https://wkikpqfusgwpbrnrnlfi.supabase.co"||!url.pathname.startsWith("/storage/v1/object/public/product-media/"))return "";
+    return url.href;
+  }catch(_){return ""}
+}
+function escapeProductText(value){
+  return String(value??"Produto").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
 function renderProducts(){
  const visible=catalog.filter(p=>(filter==="todos"||p.category===filter)&&(!searchTerm||(p.name+" "+p.category).toLocaleLowerCase("pt-BR").includes(searchTerm)));
- products.innerHTML=visible.map(p=>'<article class="product"><div class="product-visual"><span class="tag">'+(p.category==="lingerie"?"Lingerie Plus Size":"Bem-estar íntimo")+'</span><div class="product-symbol">'+p.icon+'</div></div><div class="product-info"><small>'+(p.category==="lingerie"?"Curvas & conforto":"Autocuidado íntimo")+'</small><h3>'+p.name+'</h3><div class="price">Preço sob consulta</div><div class="product-meta">Consulte disponibilidade e condições de entrega</div><button class="add" onclick="addToCart('+p.id+')">'+'<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Adicionar ao carrinho</span>'+'</button></div></article>').join("");
+ products.innerHTML=visible.map(p=>{
+  const imageUrl=safeProductImage(p.image_url);
+  const imageMarkup=imageUrl
+    ? '<img class="product-image" src="'+imageUrl+'" alt="'+escapeProductText(p.name||"Produto")+'" loading="lazy" decoding="async">'
+    : '<div class="product-symbol" aria-hidden="true">'+(p.icon||"♡")+'</div>';
+  return '<article class="product"><div class="product-visual"><span class="tag">'+(p.category==="lingerie"?"Lingerie Plus Size":"Bem-estar íntimo")+'</span>'+imageMarkup+'</div><div class="product-info"><small>'+(p.category==="lingerie"?"Curvas & conforto":"Autocuidado íntimo")+'</small><h3>'+p.name+'</h3><div class="price">Preço sob consulta</div><div class="product-meta">Consulte disponibilidade e condições de entrega</div><button class="add" onclick="addToCart('+p.id+')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Adicionar ao carrinho</span></button></div></article>';
+}).join("");
+products.querySelectorAll("img.product-image").forEach(img=>img.addEventListener("error",()=>{
+  const visual=img.closest(".product-visual");
+  img.remove();
+  if(visual&&!visual.querySelector(".product-symbol")){
+    const fallback=document.createElement("div");
+    fallback.className="product-symbol";
+    fallback.setAttribute("aria-hidden","true");
+    fallback.textContent="♡";
+    visual.append(fallback);
+  }
+}));
  if(!visible.length)products.innerHTML='<p class="empty-results">Nenhum produto encontrado. Experimente outro termo.</p>';
 }
 function addToCart(id){cart[id]=(cart[id]||0)+1;renderCart()}
