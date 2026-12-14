@@ -103,24 +103,7 @@ img,video{max-width:100%}
 <div class="overlay" id="ageGate"><div class="modal"><div class="brand"><svg class="brand-symbol" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="heartGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9bd0"/><stop offset=".48" stop-color="#ff168d"/><stop offset="1" stop-color="#a90058"/></linearGradient></defs><path d="M50 88C38 73 9 55 9 32 9 10 38 3 50 25 62 3 91 10 91 32 91 55 62 73 50 88Z" fill="none" stroke="url(#heartGlow)" stroke-width="7" stroke-linecap="round"/><path d="M50 25c-6 13-17 17-17 30 0 12 9 22 17 33" fill="none" stroke="#ff74bb" stroke-width="4" stroke-linecap="round"/></svg><span class="brand-word">Sensua<b>Mix</b><small>Bem-estar íntimo para você</small></span></div><h2>Um espaço para adultos.</h2><p>Nosso conteúdo e catálogo são destinados exclusivamente a pessoas com 18 anos ou mais. Ao continuar, você confirma ter idade legal para acessar esta loja.</p><div class="modal-actions"><button class="btn" id="leave">Sair</button><button class="btn primary" id="enter">Tenho 18 anos ou mais</button></div><p style="font-size:10px;margin-top:16px">Ao entrar, você concorda com essa confirmação de idade.</p></div></div>
 <div class="drawer-backdrop hidden" id="backdrop"></div><aside class="drawer hidden" id="drawer"><div class="drawer-head"><strong>Meu carrinho</strong><button class="btn" id="closeCart">Fechar ×</button></div><div class="drawer-items" id="cartItems"></div><div class="drawer-total"><div style="display:flex;justify-content:space-between;align-items:center"><span>Preço e frete</span><strong>sob consulta</strong></div><p>Confira os produtos que você adicionou ao carrinho. Para informações sobre valores e entrega, entre em contato com nosso atendimento.</p><button class="btn primary" style="width:100%" onclick="copySelection()">Copiar itens do carrinho</button><p id="copyStatus" class="copy-status" aria-live="polite"></p></div></aside>
 <script>
-const catalog=[
-{id:1,name:"Conjunto básico reforçado",category:"lingerie",icon:"♡"},
-{id:2,name:"Conjunto rendado",category:"lingerie",icon:"✧"},
-{id:3,name:"Camisola plus size",category:"lingerie",icon:"♧"},
-{id:4,name:"Calcinhas plus size",category:"lingerie",icon:"♡"},
-{id:5,name:"Body plus size",category:"lingerie",icon:"◇"},
-{id:6,name:"Sutiã reforçado",category:"lingerie",icon:"✦"},
-{id:7,name:"Massageador bullet",category:"bem-estar",icon:"✧"},
-{id:8,name:"Plug de silicone",category:"bem-estar",icon:"◇"},
-{id:9,name:"Lubrificante",category:"bem-estar",icon:"❋"},
-{id:10,name:"Gel para massagem",category:"bem-estar",icon:"❋"},
-{id:11,name:"Anel peniano",category:"bem-estar",icon:"○"},
-{id:12,name:"Bolinhas/contas estimuladoras",category:"bem-estar",icon:"◌"},
-{id:13,name:"Sleeve masculino",category:"bem-estar",icon:"◇"},
-{id:14,name:"Mini vibrador",category:"bem-estar",icon:"✧"},
-{id:15,name:"Acessório de sucção",category:"bem-estar",icon:"◎"},
-{id:16,name:"Higienizador de acessórios",category:"bem-estar",icon:"❋"}
-];
+const catalog=[];
 let filter="todos",cart={},searchTerm="";
 const products=document.getElementById("products");
 function renderProducts(){
