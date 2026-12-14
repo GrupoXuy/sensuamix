@@ -158,7 +158,9 @@ create table if not exists public.payments (
   status text not null default 'pending'
     check (status in ('pending','authorized','paid','failed','cancelled','refunded','chargeback')),
   amount numeric(12,2) not null check (amount >= 0),
-  currency_code char(3) not null check (currency_code ~ '^[A-Z]{3}
+  currency_code char(3) not null check (currency_code ~ '^[A-Z]{3}$'),
+  payment_method text,
+  paid_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -265,20 +267,3 @@ create policy "Customers read own payment receipts" on public.order_payment_rece
 -- No public customer INSERT policy exists for orders, items or payments.
 -- Future checkout must create records server-side after supplier confirmation and customer approval.
 -- Never expose service_role/secret keys in frontend code.
-),
-  payment_method text,
-  paid_at timestamptz,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create table if not exists public.order_events (
-  id uuid primary key default gen_random_uuid(),
-  order_id uuid not null references public.orders(id) on delete cascade,
-  event_type text not null,
-  description text not null,
-  customer_visible boolean not null default false,
-  actor_user_id uuid references auth.users(id),
-  created_at timestamptz not null default now()
-);
-create index if not exists order_events_order_idx on public.order_events(order_id,created_at);
