@@ -11,7 +11,7 @@ Loja online de lingerie plus size e bem-estar íntimo para adultos (18+), com op
 
 ## Funcionalidades desta versão
 - Vitrine responsiva, busca, filtros e confirmação 18+.
-- Catálogo público alimentado por produtos publicados no Supabase, preservando a vitrine de demonstração como fallback.
+- Catálogo público alimentado exclusivamente por produtos publicados no Supabase; não há produtos demonstrativos fixos no fallback.
 - Cadastro, login, sessão persistente e recuperação de senha por e-mail.
 - Área do cliente com dados cadastrais e histórico de seus próprios pedidos.
 - Painel administrativo protegido por `app_metadata.role = sensuamix_admin`, com resumo, produtos, fornecedores, ofertas, pedidos e clientes.
