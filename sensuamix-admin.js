@@ -3,6 +3,24 @@ const isAdmin=location.pathname.replace(/\/+$/,'')==='/admin'; if(!isAdmin) thro
 const root=document.createElement('div');root.id='sensuamix-admin-root';document.body.innerHTML='';document.body.append(root);document.title='Painel administrativo | SensuaMix';
 const c=window.SENSUAMIX_CONFIG||{};const sb=createClient(c.supabaseUrl,c.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
 const css=document.createElement('style');css.textContent='.sm{background:#0d090e;color:#fff7fb;min-height:100vh;padding:22px;font:14px system-ui}.sm *{box-sizing:border-box}.sm button,.sm input,.sm select,.sm textarea{font:inherit}.sm button{background:#211520;color:white;border:1px solid #513448;border-radius:9px;padding:9px 12px;cursor:pointer}.sm button.primary{background:#ed1686;border-color:#ed1686}.sm button.danger{color:#ff9dbb}.sm input,.sm select,.sm textarea{background:#100b11;color:white;border:1px solid #513448;border-radius:8px;padding:10px;width:100%}.sm label{display:block;color:#d9c2d1;font-size:12px;margin:10px 0 5px}.sm .layout{display:grid;grid-template-columns:190px 1fr;gap:22px;max-width:1400px;margin:auto}.sm nav{display:grid;gap:7px;align-content:start}.sm nav button{text-align:left}.sm nav button.on{background:#ed1686}.sm header{max-width:1400px;margin:0 auto 22px;border-bottom:1px solid #382632;padding-bottom:16px;display:flex;justify-content:space-between;align-items:center}.sm h1{margin:0;font-size:26px}.sm h2{margin:5px 0 18px}.sm .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.sm .card,.sm .panel{background:#191119;border:1px solid #3a2936;border-radius:14px;padding:16px;margin-bottom:14px}.sm .card strong{display:block;font-size:27px;margin-top:8px}.sm .muted{color:#b8aab4;font-size:12px}.sm .bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.sm .bar input{flex:1;min-width:170px}.sm .table{overflow:auto}.sm table{border-collapse:collapse;width:100%;min-width:600px;font-size:12px}.sm td,.sm th{padding:11px;border-bottom:1px solid #382632;text-align:left}.sm th{color:#e7b9d1}.sm td small{display:block;color:#b8aab4;margin-top:4px}.sm .actions{display:flex;gap:5px;flex-wrap:wrap}.sm .badge{border:1px solid #75405d;border-radius:99px;padding:4px 7px;color:#ffb5d7}.sm .note{background:#21121e;border:1px solid #713354;padding:12px;border-radius:10px;font-size:12px;line-height:1.6}.sm .modal{position:fixed;inset:0;background:#000c;display:grid;place-items:center;padding:15px;z-index:20}.sm .dialog{background:#191119;border:1px solid #70405a;border-radius:15px;padding:20px;width:min(720px,100%);max-height:90vh;overflow:auto}.sm .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm .err{color:#ff9dbb;margin:10px 0}.sm .ok{color:#a5e7b9}.sm .check{display:flex;gap:8px;align-items:center}.sm .check input{width:auto}.sm .empty{padding:20px;color:#b8aab4;text-align:center}@media(max-width:750px){.sm .layout{grid-template-columns:1fr;gap:14px;min-width:0}.sm main{min-width:0}.sm nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible}.sm nav button{white-space:normal;width:100%;min-height:42px;text-align:center;padding:10px 8px}.sm .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.sm .table{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.sm .bar{align-items:stretch}.sm .bar input,.sm .bar select{min-width:0;flex:1 1 150px}.sm .cash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:460px){.sm{padding:12px}.sm .fields{grid-template-columns:1fr}.sm header{align-items:flex-start;gap:10px;flex-direction:column}.sm h1{font-size:23px}.sm .cards,.sm .cash-kpis{grid-template-columns:1fr}.sm .card{padding:13px}.sm .card strong{font-size:23px}.sm .bar button{flex:1 1 100%;min-height:42px}.sm .dialog{padding:14px}.sm table{min-width:560px}.sm .note{overflow-wrap:anywhere}}';document.head.append(css);const waCss=document.createElement('style');waCss.textContent='.wa-grid{display:grid;grid-template-columns:minmax(240px,.78fr) minmax(0,1.22fr);gap:14px}.wa-list{display:grid;gap:8px;max-height:68vh;overflow:auto}.wa-item{display:grid;gap:4px;text-align:left;width:100%;background:#120d13!important}.wa-item.active{border-color:#ed1686;background:#291522!important}.wa-item span,.wa-item small,.wa-item em{font-size:11px;color:#b8aab4;font-style:normal}.wa-thread{display:grid;gap:8px;max-height:52vh;min-height:240px;overflow:auto;padding:12px;background:#100b11;border:1px solid #382632;border-radius:12px}.wa-row{display:flex}.wa-row.out{justify-content:flex-end}.wa-bubble{max-width:82%;padding:10px 12px;border-radius:12px;background:#241721;border:1px solid #513448;overflow-wrap:anywhere}.wa-row.out .wa-bubble{background:#3a1730;border-color:#8d2d62}.wa-bubble p{margin:0 0 6px;white-space:pre-wrap}.wa-bubble small{font-size:10px;color:#b8aab4}.wa-compose{margin-top:12px}.wa-compose textarea{resize:vertical}@media(max-width:850px){.wa-grid{grid-template-columns:1fr}.wa-list{max-height:260px}.wa-thread{max-height:48vh}}';document.head.append(waCss);
+css.textContent+=`
+.sm .product-modal .dialog{width:min(980px,calc(100vw - 48px));max-width:980px;padding:30px 34px;max-height:min(88vh,900px)}
+.sm .product-modal .dialog>.bar:first-child{align-items:center;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #493142;margin-bottom:20px}
+.sm .product-modal .dialog>.bar:first-child>b{font-size:20px;letter-spacing:-.03em}
+.sm .product-form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 22px;align-items:start}
+.sm .product-field{min-width:0}
+.sm .product-field-wide{grid-column:1/-1}
+.sm .product-form-grid label{margin:8px 0 7px}
+.sm .product-form-grid input,.sm .product-form-grid select{min-height:46px}
+.sm .product-form-grid textarea{min-height:132px;resize:vertical;line-height:1.55}
+.sm .product-options{display:flex;gap:18px;flex-wrap:wrap;padding:14px 16px;margin-top:8px;background:#130d14;border:1px solid #493142;border-radius:12px}
+.sm .product-options label{display:flex;align-items:center;gap:9px;margin:0;font-size:13px}
+.sm .product-options input{width:17px;height:17px;min-height:0;accent-color:#ed1686}
+.sm .product-modal .dialog form>.bar:last-child{padding-top:18px;margin-top:20px;border-top:1px solid #493142;align-items:center}
+.sm .product-modal .dialog form>.bar:last-child button{min-width:130px;min-height:44px}
+@media(max-width:680px){.sm .product-modal .dialog{width:100%;max-width:100%;padding:17px}.sm .product-form-grid{grid-template-columns:minmax(0,1fr);gap:4px}.sm .product-field-wide{grid-column:auto}.sm .product-options{gap:14px;flex-direction:column}}
+`;
+
 let user=null,section='overview',search='',cashPeriod='monthly',cashReference=new Date().toISOString().slice(0,10),selectedWaConversation=null;const labels={overview:'Visão geral',products:'Produtos',suppliers:'Fornecedores',offers:'Ofertas',orders:'Pedidos',customers:'Clientes',cashflow:'Financeiro',whatsapp:'WhatsApp'};
 const esc=x=>String(x??'').replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m]));const dt=x=>x?new Date(x).toLocaleString('pt-BR'):'—';const money=(x,cur)=>x==null?'—':(cur||'')+' '+Number(x).toFixed(2);const status=x=>({pending:'Pendente',under_review:'Em análise',approved:'Aprovado',suspended:'Suspenso',unknown:'Não verificada',awaiting_supplier:'Aguardando fornecedor',accepted:'Aceito pelo fornecedor',processing:'Em preparação',in_stock:'Disponível',low_stock:'Baixo estoque',out_of_stock:'Esgotado',temporarily_unavailable:'Indisponível',awaiting_supplier_confirmation:'Aguardando fornecedor',quote_ready:'Cotação pronta',awaiting_customer_approval:'Aguardando cliente',awaiting_payment:'Aguardando pagamento',paid:'Pago',supplier_processing:'Em preparação',dispatched:'Despachado',delivered:'Entregue',cancelled:'Cancelado',expired:'Expirado',refunded:'Reembolsado'}[x]||x||'—');
 function btn(t,a,id,v){return '<button data-a="'+a+'" '+(id?'data-id="'+id+'"':'')+(v!==undefined?' data-v="'+v+'"':'')+'>'+t+'</button>'}function table(head,rows){return '<div class="table"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="8" class="empty">Nenhum registro encontrado.</td></tr>')+'</tbody></table></div>'}async function all(t){const r=await sb.from(t).select('*').order('created_at',{ascending:false});if(r.error)throw r.error;return r.data||[]}function frame(){root.innerHTML='<div class="sm"><header><div><h1>Painel administrativo</h1><span class="muted">'+esc(user.email)+'</span></div><button id="logout">Sair</button></header><div class="layout"><nav>'+Object.keys(labels).map(k=>'<button data-sec="'+k+'" class="'+(section===k?'on':'')+'">'+labels[k]+'</button>').join('')+'</nav><main id="view">Carregando...</main></div></div>';root.querySelector('#logout').onclick=async()=>{await sb.auth.signOut();login()};root.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{section=b.dataset.sec;search='';render()});render()}
@@ -61,22 +79,21 @@ async function productForm(id){
   ?'<img src="'+esc(x.image_url)+'" alt="Imagem atual do produto" style="max-width:100%;max-height:190px;object-fit:contain">'
   :'<span class="muted">Nenhuma imagem selecionada.</span>';
  modal(id?'Editar produto':'Cadastrar produto',
-  inp('Nome','name',x?.name,'text')+
-  inp('Slug','slug',x?.slug,'text')+
-  sel('Categoria','category',[['lingerie','Lingerie'],['bem-estar','Bem-estar']],x?.category||'lingerie')+
-  '<div class="product-image-upload" style="margin:12px 0;padding:14px;border:1px dashed #80506b;border-radius:12px;background:#130d14">'+
+  '<div class="product-form-grid">'+
+  '<div class="product-field product-field-wide">'+inp('Nome','name',x?.name,'text')+'</div>'+
+  '<div class="product-field">'+inp('Slug','slug',x?.slug,'text')+'</div>'+
+  '<div class="product-field">'+sel('Categoria','category',[['lingerie','Lingerie'],['bem-estar','Bem-estar']],x?.category||'lingerie')+'</div>'+
+  '<div class="product-field product-field-wide product-image-upload" style="margin:12px 0;padding:14px;border:1px dashed #80506b;border-radius:12px;background:#130d14">'+
    '<label for="product-image-file">Imagem do produto</label>'+
    '<input id="product-image-file" name="product_image" type="file" accept="image/jpeg,image/png,image/webp">'+
    '<p class="muted">JPG, PNG ou WebP · até 10 MB. A imagem será enviada ao Supabase ao salvar.</p>'+
    '<div id="product-image-preview" style="display:grid;place-items:center;min-height:110px;max-height:210px;overflow:hidden;padding:10px;background:#0c080d;border:1px solid #3d2937;border-radius:10px">'+preview+'</div>'+
    '<button type="button" id="remove-product-image" class="danger">Remover imagem</button>'+
   '</div>'+
-  inp('URL da imagem (opcional)','image_url',x?.image_url)+
-  inp('Descrição curta','short_description',x?.short_description)+
-  '<label>Descrição</label><textarea name="description">'+esc(x?.description||'')+'</textarea>'+
-  check('Restrito a maiores de 18 anos','age_restricted',x?.age_restricted!==false)+
-  check('Publicar na Vitrine','is_published',x?.is_published)+
-  check('Destaque na Vitrine (aparece em “Mais buscados na Vitrine”)','is_featured',x?.is_featured),
+  '<div class="product-field product-field-wide">'+inp('URL da imagem (opcional)','image_url',x?.image_url)+'</div>'+
+  '<div class="product-field product-field-wide">'+inp('Descrição curta','short_description',x?.short_description)+'</div>'+
+  '<div class="product-field product-field-wide"><label>Descrição</label><textarea name="description">'+esc(x?.description||'')+'</textarea></div>'+
+  '<div class="product-field product-options">'+check('Restrito a maiores de 18 anos','age_restricted',x?.age_restricted!==false)+check('Publicar na Vitrine','is_published',x?.is_published)+check('Destaque na Vitrine (aparece em “Mais buscados na Vitrine”)','is_featured',x?.is_featured)+'</div></div>',
   async f=>{
    const name=String(f.get('name')||'').trim();
    const slug=String(f.get('slug')||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
@@ -115,6 +132,7 @@ async function productForm(id){
  );
  const m=root.querySelector('.modal:last-child');
  if(!m)return;
+ m.classList.add('product-modal');
  const input=m.querySelector('#product-image-file');
  const urlInput=m.querySelector('input[name="image_url"]');
  const previewEl=m.querySelector('#product-image-preview');
