@@ -17,6 +17,7 @@ printf '%s  %s\n' "$MEDIA_ARCHIVE_SHA256" "$MEDIA_ARCHIVE" | sha256sum --check -
 node --check --input-type=module < sensuamix-admin.js
 node --check --input-type=module < sensuamix-customer.js
 sh -n scripts/build.sh
+sh scripts/phase3-smoke-check.sh
 
 mkdir -p public/admin public/conta public/videos public/images
 cp index.html public/index.html
