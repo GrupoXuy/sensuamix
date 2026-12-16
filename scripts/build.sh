@@ -16,6 +16,7 @@ printf '%s  %s\n' "$MEDIA_ARCHIVE_SHA256" "$MEDIA_ARCHIVE" | sha256sum --check -
 # Guard the build against script and configuration regressions.
 node --check --input-type=module < sensuamix-admin.js
 node --check --input-type=module < sensuamix-customer.js
+awk '/<script[^>]*>/{inside=1;next} /<\\/script>/{inside=0;next} inside{print}' index.html | node --check
 sh -n scripts/build.sh
 sh scripts/phase3-smoke-check.sh
 
