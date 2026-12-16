@@ -58,3 +58,10 @@ Nenhum usuário ou administrador foi criado automaticamente.
 - 18+ confirmation gate and human handoff state.
 - OpenAI Responses API integration activates after the server-side `OPENAI_API_KEY` secret is configured; safe menu-based replies remain available without it.
 - Setup and Meta onboarding checklist: [docs/whatsapp-suh-setup.md](docs/whatsapp-suh-setup.md).
+
+
+## Fase 3 — prontidão operacional
+- Plano de validação: `docs/phase-3-operational-readiness.md`.
+- Smoke test local, sem credenciais: `sh scripts/phase3-smoke-check.sh`.
+- O build executa o smoke test antes de empacotar a aplicação.
+- O smoke test valida sintaxe e invariantes estruturais; não substitui testes de RLS, navegador ou validação do deploy.
