@@ -57,16 +57,90 @@ async function productForm(id){
   if(!loaded.data)throw new Error('Produto não encontrado. Atualize a lista e tente novamente.');
   x=loaded.data;
  }
- modal(id?'Editar produto':'Cadastrar produto',inp('Nome','name',x?.name,'text')+inp('Slug','slug',x?.slug,'text')+sel('Categoria','category',[['lingerie','Lingerie'],['bem-estar','Bem-estar']],x?.category||'lingerie')+inp('URL da imagem','image_url',x?.image_url)+inp('Descrição curta','short_description',x?.short_description)+ '<label>Descrição</label><textarea name="description">'+esc(x?.description||'')+'</textarea>'+check('Restrito a maiores de 18 anos','age_restricted',x?.age_restricted!==false)+check('Publicar na Vitrine','is_published',x?.is_published)+check('Destaque na Vitrine (aparece em “Mais buscados na Vitrine”)','is_featured',x?.is_featured),async f=>{
-  const name=String(f.get('name')||'').trim();
-  const slug=String(f.get('slug')||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
-  if(!name)throw new Error('Informe o nome do produto.');
-  if(!slug)throw new Error('Informe um slug válido para o produto.');
-  const d={name,slug,category:f.get('category'),image_url:f.get('image_url')||null,short_description:f.get('short_description')||null,description:f.get('description')||null,age_restricted:f.has('age_restricted'),is_published:f.has('is_published'),is_featured:f.has('is_featured'),updated_at:new Date().toISOString()};
-  const saved=id?await sb.from('products').update(d).eq('id',id).select('id').single():await sb.from('products').insert(d).select('id').single();
-  if(saved.error)throw new Error('Não foi possível salvar o produto. '+saved.error.message);
-  if(!saved.data?.id)throw new Error('O banco não confirmou a gravação do produto. Atualize a lista antes de tentar novamente.');
+ const preview=x?.image_url
+  ?'<img src="'+esc(x.image_url)+'" alt="Imagem atual do produto" style="max-width:100%;max-height:190px;object-fit:contain">'
+  :'<span class="muted">Nenhuma imagem selecionada.</span>';
+ modal(id?'Editar produto':'Cadastrar produto',
+  inp('Nome','name',x?.name,'text')+
+  inp('Slug','slug',x?.slug,'text')+
+  sel('Categoria','category',[['lingerie','Lingerie'],['bem-estar','Bem-estar']],x?.category||'lingerie')+
+  '<div class="product-image-upload" style="margin:12px 0;padding:14px;border:1px dashed #80506b;border-radius:12px;background:#130d14">'+
+   '<label for="product-image-file">Imagem do produto</label>'+
+   '<input id="product-image-file" name="product_image" type="file" accept="image/jpeg,image/png,image/webp">'+
+   '<p class="muted">JPG, PNG ou WebP · até 10 MB. A imagem será enviada ao Supabase ao salvar.</p>'+
+   '<div id="product-image-preview" style="display:grid;place-items:center;min-height:110px;max-height:210px;overflow:hidden;padding:10px;background:#0c080d;border:1px solid #3d2937;border-radius:10px">'+preview+'</div>'+
+   '<button type="button" id="remove-product-image" class="danger">Remover imagem</button>'+
+  '</div>'+
+  inp('URL da imagem (opcional)','image_url',x?.image_url)+
+  inp('Descrição curta','short_description',x?.short_description)+
+  '<label>Descrição</label><textarea name="description">'+esc(x?.description||'')+'</textarea>'+
+  check('Restrito a maiores de 18 anos','age_restricted',x?.age_restricted!==false)+
+  check('Publicar na Vitrine','is_published',x?.is_published)+
+  check('Destaque na Vitrine (aparece em “Mais buscados na Vitrine”)','is_featured',x?.is_featured),
+  async f=>{
+   const name=String(f.get('name')||'').trim();
+   const slug=String(f.get('slug')||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
+   if(!name)throw new Error('Informe o nome do produto.');
+   if(!slug)throw new Error('Informe um slug válido para o produto.');
+   const file=f.get('product_image');
+   let imageUrl=String(f.get('image_url')||'').trim()||null;
+   if(file&&file.size){
+    const allowed=['image/jpeg','image/png','image/webp'];
+    if(!allowed.includes(file.type))throw new Error('Formato inválido. Envie JPG, PNG ou WebP.');
+    if(file.size>10*1024*1024)throw new Error('A imagem deve ter no máximo 10 MB.');
+    const session=await sb.auth.getSession();
+    const access=session.data.session?.access_token;
+    if(!access)throw new Error('Sua sessão expirou. Entre novamente.');
+    const payload=new FormData();
+    payload.append('files',file,file.name);
+    const response=await fetch(c.supabaseUrl+'/functions/v1/sensuamix-media-upload',{
+     method:'POST',
+     headers:{'Authorization':'Bearer '+access,'apikey':c.publishableKey},
+     body:payload
+    });
+    let result={};
+    try{result=await response.json()}catch(_){}
+    if(!response.ok)throw new Error(result.error||result.message||'O Supabase não conseguiu receber a imagem.');
+    const uploaded=result.uploaded?.[0];
+    if(!uploaded?.publicUrl)throw new Error(result.failures?.[0]?.error||'O upload terminou sem retornar uma URL pública válida.');
+    imageUrl=uploaded.publicUrl;
+   }
+   const d={name,slug,category:f.get('category'),image_url:imageUrl,short_description:f.get('short_description')||null,description:f.get('description')||null,age_restricted:f.has('age_restricted'),is_published:f.has('is_published'),is_featured:f.has('is_featured'),updated_at:new Date().toISOString()};
+   const saved=id
+    ?await sb.from('products').update(d).eq('id',id).select('id').single()
+    :await sb.from('products').insert(d).select('id').single();
+   if(saved.error)throw new Error('A imagem foi enviada, mas não foi possível salvar o produto. '+saved.error.message);
+   if(!saved.data?.id)throw new Error('O banco não confirmou a gravação do produto. Atualize a lista e tente novamente.');
+  }
+ );
+ const m=root.querySelector('.modal:last-child');
+ if(!m)return;
+ const input=m.querySelector('#product-image-file');
+ const urlInput=m.querySelector('input[name="image_url"]');
+ const previewEl=m.querySelector('#product-image-preview');
+ const remove=m.querySelector('#remove-product-image');
+ let temporaryUrl=null;
+ const showPreview=(src,isTemporary=false)=>{
+  if(temporaryUrl){URL.revokeObjectURL(temporaryUrl);temporaryUrl=null;}
+  previewEl.replaceChildren();
+  if(!src){const label=document.createElement('span');label.className='muted';label.textContent='Nenhuma imagem selecionada.';previewEl.append(label);return;}
+  const img=document.createElement('img');img.alt='Pré-visualização da imagem do produto';img.src=src;img.style.cssText='max-width:100%;max-height:190px;object-fit:contain';
+  previewEl.append(img);
+  if(isTemporary)temporaryUrl=src;
+ };
+ input?.addEventListener('change',()=>{
+  const selected=input.files?.[0];
+  if(!selected){showPreview(urlInput.value);return;}
+  if(!['image/jpeg','image/png','image/webp'].includes(selected.type)||selected.size>10*1024*1024){
+   input.value='';alert('Escolha JPG, PNG ou WebP com até 10 MB.');return;
+  }
+  showPreview(URL.createObjectURL(selected),true);
  });
+ urlInput?.addEventListener('input',()=>{if(!input.files?.length)showPreview(urlInput.value)});
+ remove?.addEventListener('click',()=>{
+  input.value='';urlInput.value='';showPreview('');
+ });
+ m.querySelector('form')?.addEventListener('submit',()=>{if(temporaryUrl){URL.revokeObjectURL(temporaryUrl);temporaryUrl=null;}},{once:true});
 }
 async function supplierForm(id){const x=id?(await sb.from('suppliers').select('*').eq('id',id).single()).data:null;modal(id?'Editar fornecedor':'Cadastrar fornecedor',inp('Nome comercial','trade_name',x?.trade_name)+inp('Razão social','legal_name',x?.legal_name)+inp('Pessoa de contato','contact_name',x?.contact_name)+inp('E-mail','contact_email',x?.contact_email,'email')+inp('Telefone','contact_phone',x?.contact_phone)+ '<p class="note">Área de atendimento definida para Pernambuco (PE), Brasil. Cadastre somente fornecedores que entreguem neste estado.</p>'+sel('Status','status',[['pending','Pendente'],['under_review','Em análise'],['approved','Aprovado'],['suspended','Suspenso']],x?.status||'pending')+check('Envia diretamente ao cliente','ships_direct_to_customer',x?.ships_direct_to_customer)+check('Embalagem discreta','discreet_outer_packaging',x?.discreet_outer_packaging)+inp('Dias para despacho','default_dispatch_days',x?.default_dispatch_days,'number')+inp('Link dos termos','terms_url',x?.terms_url)+ '<label>Observações internas</label><textarea name="internal_notes">'+esc(x?.internal_notes||'')+'</textarea>',async f=>{const d={trade_name:f.get('trade_name').trim(),legal_name:f.get('legal_name')||null,contact_name:f.get('contact_name')||null,contact_email:f.get('contact_email')||null,contact_phone:f.get('contact_phone')||null,service_state:'PE',status:f.get('status'),ships_direct_to_customer:f.has('ships_direct_to_customer'),discreet_outer_packaging:f.has('discreet_outer_packaging'),default_dispatch_days:f.get('default_dispatch_days')?Number(f.get('default_dispatch_days')):null,terms_url:f.get('terms_url')||null,internal_notes:f.get('internal_notes')||null,updated_at:new Date().toISOString()};const r=id?await sb.from('suppliers').update(d).eq('id',id):await sb.from('suppliers').insert(d);if(r.error)throw r.error})}
 async function offerForm(id){const [ps,ss,rr]=await Promise.all([all('products'),all('suppliers'),id?sb.from('supplier_offers').select('*').eq('id',id).single():Promise.resolve({data:null})]);const x=rr.data;const options=(rows,label)=>rows.map(y=>[y.id,y[label]]);modal(id?'Editar oferta':'Criar oferta',sel('Produto','product_id',options(ps,'name'),x?.product_id)+sel('Fornecedor','supplier_id',options(ss,'trade_name'),x?.supplier_id)+inp('SKU do fornecedor','supplier_sku',x?.supplier_sku)+inp('Custo do fornecedor','supplier_cost',x?.supplier_cost,'number')+inp('Preço ao cliente','customer_price',x?.customer_price,'number')+inp('Moeda (fixa)','currency_code','BRL')+sel('Disponibilidade','availability_status',[['unknown','Não verificada'],['in_stock','Disponível'],['low_stock','Baixo estoque'],['out_of_stock','Esgotado'],['temporarily_unavailable','Indisponível']],x?.availability_status||'unknown')+inp('Dias para despacho','dispatch_days',x?.dispatch_days,'number')+check('Fornecedor confirmou pronta entrega','ready_to_ship',x?.ready_to_ship)+check('Envio direto ao cliente','direct_fulfillment_available',x?.direct_fulfillment_available)+check('Embalagem discreta','discreet_packaging_available',x?.discreet_packaging_available)+check('Oferta ativa','is_active',x?.is_active!==false)+'<label>Observações</label><textarea name="internal_notes">'+esc(x?.internal_notes||'')+'</textarea><p class="note">Confirmação de pronta entrega válida por 24 horas. Exige fornecedor aprovado.</p>',async f=>{const now=new Date(),ready=f.get('availability_status')==='in_stock'&&f.has('ready_to_ship');const sup=ss.find(y=>y.id===f.get('supplier_id'));if(ready&&sup?.status!=='approved')throw new Error('Aprove o fornecedor antes de confirmar pronta entrega.');const d={product_id:f.get('product_id'),supplier_id:f.get('supplier_id'),supplier_sku:f.get('supplier_sku')||null,supplier_cost:f.get('supplier_cost')?Number(f.get('supplier_cost')):null,customer_price:f.get('customer_price')?Number(f.get('customer_price')):null,currency_code:'BRL',availability_status:f.get('availability_status'),ready_to_ship:ready,checked_at:ready?now.toISOString():null,valid_until:ready?new Date(now.getTime()+86400000).toISOString():null,dispatch_days:f.get('dispatch_days')?Number(f.get('dispatch_days')):null,direct_fulfillment_available:f.has('direct_fulfillment_available'),discreet_packaging_available:f.has('discreet_packaging_available'),is_active:f.has('is_active'),internal_notes:f.get('internal_notes')||null,updated_at:now.toISOString()};const r=id?await sb.from('supplier_offers').update(d).eq('id',id):await sb.from('supplier_offers').insert(d);if(r.error)throw r.error})}
